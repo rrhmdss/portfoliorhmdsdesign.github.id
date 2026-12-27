@@ -554,7 +554,7 @@ window.SUPA={url:"",key:""};
 </script>
 <script>
 // Ubah data di bawah ini dengan data Anda sendiri.
-var C={name:"Rahmad Sholeh",email:"rrhmdss@gmail.com",igName:"rrhmdss",cv:"",handle:"@rhmds.design",
+var C={name:"Rahmad Sholeh",email:"rrhmdss@gmail.com",igName:"rrhmdss",cv:"",php:"php/contact.php",handle:"@rhmds.design",
  roles:["Graphic Designer","Multimedia Enthusiast","Vector Illustrator"],
  github:"https://github.com/rrhmdss",instagram:"https://www.instagram.com/rrhmdss/",tiktok:"https://www.tiktok.com/@rrhmdss"};
 var $=function(i){return document.getElementById(i)};
@@ -585,9 +585,17 @@ var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 document.querySelectorAll(".rv").forEach(function(e){ro.observe(e)});
 
 // Kirim pesan lewat aplikasi email
-$("send").onclick=function(){
- var s="Pesan dari "+($("fn").value||"pengunjung"),b=$("fm").value+"\n\n"+$("fn").value+" ("+$("fe").value+")";
- location.href="mailto:"+C.email+"?subject="+encodeURIComponent(s)+"&body="+encodeURIComponent(b)};
+$("send").onclick=async function(){
+ var n=$("fn").value.trim(),e=$("fe").value.trim(),m=$("fm").value.trim(),bt=this;
+ function mailto(){var s="Pesan dari "+(n||"pengunjung"),b=m+"\n\n"+n+" ("+e+")";location.href="mailto:"+C.email+"?subject="+encodeURIComponent(s)+"&body="+encodeURIComponent(b)}
+ function note(t,bad){var x=$("toast");x.textContent=t;x.className="toast on"+(bad?" bad":"");setTimeout(function(){x.className="toast"},3600)}
+ if(!C.php){mailto();return}
+ if(n.length<2||!/^\S+@\S+\.\S+$/.test(e)||m.length<10){note("Isi nama, email yang valid, dan pesan minimal 10 karakter.",1);return}
+ bt.disabled=true;
+ try{var r=await fetch(C.php,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n,email:e,message:m,website:""})});var j=await r.json().catch(function(){return null});
+  if(r.ok&&j&&j.ok){note("Pesan terkirim. Terima kasih!");$("fm").value=""}else if(j&&j.error&&r.status<500&&r.status!==404){note(j.error,1)}else mailto()}
+ catch(x){mailto()}
+ bt.disabled=false};
 
 
 
@@ -597,8 +605,9 @@ var G={"CW": 482, "CH": 747, "HT": 157, "HW": 180, "HH": 193, "HO": 30, "SW": 13
 var lw=$("lw"),wd=$("wd"),cv=$("lc"),tag=$("tag"),hk=$("hk"),cx=cv.getContext("2d");
 var N=10,EXT=120,W=0,Hc=0,cw=0,ch=0,s=1,hs=0,sw=0,R=0,rest=0,rod=0,P=[],ry=0,wy=0,tg=0,fl=false,th=0,drag=0,gi=0,tx=0,ty=0,gx=0,gy=0,mv=0,sx=0,sy=0,vis=true,wt=0,mx=null,my=0,last=0,acc=0,KR=.45;
 var still=matchMedia("(prefers-reduced-motion:reduce)").matches,DT=1000/120,PI=Math.PI;
+function calcExt(){var rr=lw.getBoundingClientRect(),hr=lw.closest(".hero"),hp=hr?(parseFloat(hr.style.getPropertyValue("--p2"))||0):0;return Math.min(1400,Math.max(120,Math.round(rr.top+scrollY+hp+14)))}
 function init(){
- W=lw.clientWidth;cw=Math.min(240,W*.7);s=cw/G.CW;ch=G.CH*s;hs=G.HT*s;sw=G.SW*s*.5;R=EXT+30;rest=R/N;rod=hs+ch/2;
+ W=lw.clientWidth;EXT=calcExt();N=Math.max(10,Math.min(26,Math.round((EXT+30)/22)));cw=Math.min(240,W*.7);s=cw/G.CW;ch=G.CH*s;hs=G.HT*s;sw=G.SW*s*.5;R=EXT+30;rest=R/N;rod=hs+ch/2;
  Hc=Math.round(R+hs+ch+40);lw.style.height=(Hc-EXT)+"px";wd.style.top=-EXT+"px";wd.style.height=Hc+"px";
  var d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=Hc*d;cx.setTransform(d,0,0,d,0,0);
  tag.style.cssText="width:"+cw+"px;height:"+ch+"px;margin-left:"+(-cw/2)+"px";
@@ -613,7 +622,7 @@ function step(){
  for(i=1;i<P.length;i++){p=P[i];if(!p.m)continue;var vx=(p.x-p.px)*.9965,vy=(p.y-p.py)*.9965;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+.14}
  if(drag===1){c.px=c.x;c.py=c.y;c.x=tx;c.y=ty}else c.x+=Math.sin(wt*.008)*.003;
  if(drag===2){var q=P[gi];q.x+=(tx-q.x)*.3;q.y+=(ty-q.y)*.3}
- for(var k=0;k<12;k++){for(i=1;i<=N;i++)con(P[i-1],P[i],rest,KR);con(P[N],c,rod,1)}
+ var it=N>14?18:12;for(var k=0;k<it;k++){for(i=1;i<=N;i++)con(P[i-1],P[i],rest,KR);con(P[N],c,rod,1)}
  wy+=(c.x-c.px)*.0022;if(!fl)tg=Math.round(ry/PI)*PI;wy+=(tg-ry)*.0022;wy*=.94;ry+=wy;
  if(fl&&Math.abs(tg-ry)<.03&&Math.abs(wy)<.004)fl=false;
  if(ry>PI*2){ry-=PI*2;tg-=PI*2}else if(ry<-PI*2){ry+=PI*2;tg+=PI*2}
@@ -662,7 +671,7 @@ addEventListener("pointermove",function(e){
   if(d<r2){var f=1-d/r2;c.x+=Math.max(-7,Math.min(7,vx*.1*f));c.y+=Math.max(-4,Math.min(4,vy*.05*f));wy+=vx*.0006*f}}
  mx=p[0];my=p[1]},{passive:true});
 new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(lw);
-addEventListener("resize",function(){if(lw.clientWidth!==W)init()});
+addEventListener("resize",function(){if(lw.clientWidth!==W||Math.abs(calcExt()-EXT)>6)init()});addEventListener("load",function(){if(Math.abs(calcExt()-EXT)>6)init()});
 function loop(t){if(!last)last=t;if(vis){acc+=Math.min(60,t-last);var n=0;while(acc>=DT&&n++<8){step();acc-=DT}render()}last=t;requestAnimationFrame(loop)}
 init();for(var i=0;i<(still?480:0);i++)step();render();requestAnimationFrame(loop);
 window.__lany={P:function(){return P},wp:wp,step:step,ry:function(){return ry},tg:function(){return tg}};
